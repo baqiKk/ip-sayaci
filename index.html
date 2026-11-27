@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#05080c">
+<meta name="mobile-web-app-capable" content="yes">
+<title>İp Sayacı</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2305080c'/%3E%3Cpath d='M12 20 Q32 64 52 20' fill='none' stroke='%2366d9ef' stroke-width='4'/%3E%3Ccircle cx='32' cy='16' r='6' fill='%23e8b04a'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#05080c; --bg2:#0a1118; --panel:rgba(14,22,30,.86);
+  --line:rgba(120,170,195,.22); --line2:rgba(120,170,195,.45);
+  --txt:#c9d6de; --dim:#6d8291; --acc:#66d9ef; --acc2:#2a8fa3;
+  --amb:#e8b04a; --red:#e0564f; --grn:#6fd08c;
+  --mono:ui-monospace,"Cascadia Mono","Roboto Mono",Consolas,monospace;
+  --sans:"Segoe UI","Roboto","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:var(--sans);overscroll-behavior:none}
+body{
+  background:
+    radial-gradient(ellipse at 50% -10%,rgba(42,143,163,.18),transparent 60%),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px),
+    var(--bg);
+  min-height:100%;
+}
+.wrap{max-width:520px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 12px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.brand{font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:var(--acc)}
+.brand b{color:var(--txt);font-weight:600}
+.status{font:11px var(--mono);letter-spacing:.12em;color:var(--dim);display:flex;align-items:center;gap:6px;text-transform:uppercase}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--dim);box-shadow:0 0 6px currentColor}
+.dot.on{background:var(--grn);color:var(--grn)} .dot.warn{background:var(--amb);color:var(--amb)} .dot.err{background:var(--red);color:var(--red)}
+
+.panel{position:relative;background:var(--panel);border:1px solid var(--line);margin-bottom:12px;backdrop-filter:blur(6px)}
+.panel::before,.panel::after{content:"";position:absolute;width:9px;height:9px;border:1px solid var(--acc);opacity:.7;pointer-events:none}
+.panel::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
+.panel::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+.ptitle{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(102,217,239,.08),transparent 70%);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim)}
+.ptitle span:first-child{color:var(--txt)}
+.pbody{padding:12px}
+
+.counter{text-align:center;padding:18px 10px 8px}
+.count{font:300 clamp(92px,30vw,150px)/1 var(--mono);color:#e9f6fb;text-shadow:0 0 24px rgba(102,217,239,.35);font-variant-numeric:tabular-nums;transition:color .15s}
+.count.bump{color:var(--acc)}
+.clabel{font-size:11px;letter-spacing:.35em;color:var(--dim);margin-top:6px;text-transform:uppercase}
+.goalbar{height:3px;background:rgba(255,255,255,.06);margin:14px 4px 0;position:relative;overflow:hidden}
+.goalbar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--acc2),var(--acc));transition:width .2s}
+.goalbar.done i{background:var(--grn)}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+.stat{padding:10px 8px;text-align:center;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat .v{font:500 20px var(--mono);font-variant-numeric:tabular-nums;color:var(--txt)}
+.stat .k{font-size:9.5px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase;margin-top:3px}
+
+.btns{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+button{font:600 13px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--txt);background:rgba(20,32,42,.9);border:1px solid var(--line2);padding:16px 10px;cursor:pointer;position:relative}
+button:active{background:rgba(102,217,239,.12)}
+button.primary{color:#04161b;background:linear-gradient(180deg,#7fe3f4,#3fb5cc);border-color:#9be9f7;box-shadow:0 0 18px rgba(102,217,239,.25)}
+button.stop{color:#fff;background:linear-gradient(180deg,#e8706a,#b8433d);border-color:#f19b96;box-shadow:0 0 18px rgba(224,86,79,.25)}
+button:disabled{opacity:.35}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+button.small{padding:11px 8px;font-size:11px}
+
+canvas{display:block;width:100%;height:110px;background:rgba(0,0,0,.25);border:1px solid var(--line)}
+.legend{display:flex;gap:14px;font:10px var(--mono);color:var(--dim);margin-top:6px;letter-spacing:.08em}
+.legend i{display:inline-block;width:10px;height:2px;vertical-align:middle;margin-right:5px}
+
+.field{margin-bottom:14px}
+.field:last-child{margin-bottom:0}
+.flab{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.flab b{font:500 12px var(--mono);color:var(--acc);letter-spacing:.05em}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:22px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--line2)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-7px;background:var(--bg);border:2px solid var(--acc);transform:rotate(45deg)}
+input[type=range]::-moz-range-track{height:2px;background:var(--line2)}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;background:var(--bg);border:2px solid var(--acc);border-radius:0}
+.hint{font-size:11.5px;color:var(--dim);line-height:1.5;margin-top:4px}
+.toggles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tg{display:flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:.06em;color:var(--txt);border:1px solid var(--line);padding:9px 10px;cursor:pointer;user-select:none}
+.tg input{appearance:none;-webkit-appearance:none;width:12px;height:12px;border:1px solid var(--acc);margin:0;flex:none}
+.tg input:checked{background:var(--acc);box-shadow:0 0 8px var(--acc)}
+
+.hist{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto}
+.hist li{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:8px 2px;border-bottom:1px dashed var(--line);font:12px var(--mono)}
+.hist li:last-child{border-bottom:0}
+.hist .d{color:var(--dim)} .hist .c{color:var(--acc);font-size:15px;text-align:right} .hist .t{color:var(--txt);min-width:52px;text-align:right}
+.empty{color:var(--dim);font-size:12px;text-align:center;padding:8px}
+.today{display:flex;justify-content:space-between;font:11px var(--mono);color:var(--dim);letter-spacing:.1em;margin-bottom:8px;text-transform:uppercase}
+.today b{color:var(--amb)}
+
+.alert{border:1px solid rgba(232,176,74,.5);background:rgba(232,176,74,.08);color:#f0d49a;font-size:12.5px;line-height:1.5;padding:10px 12px;margin-bottom:12px;display:none}
+.alert.show{display:block}
+
+/* Geri sayım + cep kilidi */
+.overlay{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;background:#000;touch-action:none;user-select:none;-webkit-user-select:none}
+.overlay.show{display:flex}
+.cd{font:200 38vw/1 var(--mono);color:var(--acc);text-shadow:0 0 40px rgba(102,217,239,.5)}
+.cdl{font-size:12px;letter-spacing:.35em;color:var(--dim);margin-top:16px;text-transform:uppercase}
+#lock .lc{font:200 26vw/1 var(--mono);color:#2a4652;font-variant-numeric:tabular-nums}
+#lock .lt{font:14px var(--mono);color:#24363f;margin-top:10px;letter-spacing:.2em}
+.ring{position:absolute;bottom:calc(60px + env(safe-area-inset-bottom));width:84px;height:84px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:3}
+.ring .bgc{stroke:#122028}.ring .fgc{stroke:var(--acc);stroke-dasharray:251;stroke-dashoffset:251}
+.ring span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:9px;letter-spacing:.15em;color:#3b5866;text-align:center;line-height:1.3}
+
+footer{text-align:center;margin-top:18px;font-size:10.5px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase}
+footer a{color:var(--acc);text-transform:none;letter-spacing:.12em;text-decoration:none;border-bottom:1px dotted var(--acc2)}
+footer small{display:block;margin-top:4px;letter-spacing:.08em;text-transform:none;opacity:.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><b>İP</b> // SAYAÇ</div>
+    <div class="status"><span class="dot" id="sdot"></span><span id="stxt">HAZIR</span></div>
+  </header>
+
+  <div class="alert" id="alert"></div>
+
+  <section class="panel">
+    <div class="ptitle"><span>Seans</span><span id="ptState">BEKLEMEDE</span></div>
+    <div class="counter">
+      <div class="count" id="count">0</div>
+      <div class="clabel">Atlama</div>
+      <div class="goalbar" id="goalbar"><i id="goalfill"></i></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="v" id="sTime">0:00</div><div class="k">Süre</div></div>
+      <div class="stat"><div class="v" id="sRate">0</div><div class="k">Atlama/dk</div></div>
+      <div class="stat"><div class="v" id="sGoal">—</div><div class="k">Hedef</div></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="pbody">
+      <div class="btns">
+        <button class="primary" id="bStart">Başlat</button>
+        <button id="bReset">Sıfırla</button>
+      </div>
+      <div class="row2">
+        <button class="small" id="bLock" disabled>Cep kilidi</button>
+        <button class="small" id="bMinus" disabled>−1 düzelt</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="ptitle"><span>Sensör</span><span id="hz">— Hz</span></div>
+    <div class="pbody">
+      <canvas id="graph"></canvas>
+      <div class="legend">
+        <span><i style="background:var(--acc)"></i>İVME (g)</span>
+        <span><i style="background:var(--amb)"></i>EŞİK</span>
+        <span><i style="background:var(--grn)"></i>SAYIM</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="ptitle"><span>Ayarlar</span><span>KALİBRASYON</span></div>
+    <div class="pbody">
+      <div class="field">
+        <div class="flab"><span>Hassasiyet</span><b id="vSens">1.50 g</b></div>
+        <input type="range" id="sens" min="1.20" max="2.60" step="0.05" value="1.50">
+        <div class="hint">Saymıyorsa eşiği düşür, fazla sayıyorsa yükselt. Grafikteki tepeler sarı çizgiyi rahatça geçmeli.</div>
+      </div>
+      <div class="field">
+        <div class="flab"><span>En kısa aralık</span><b id="vGap">250 ms</b></div>
+        <input type="range" id="gap" min="150" max="500" step="10" value="250">
+        <div class="hint">İki sayım arasındaki en kısa süre. Çift ip ya da çok hızlı atlıyorsan düşür.</div>
+      </div>
+      <div class="field">
+        <div class="flab"><span>Hedef</span><b id="vGoal">Yok</b></div>
+        <input type="range" id="goal" min="0" max="2000" step="50" value="0">
+      </div>
+      <div class="field">
+        <div class="flab"><span>Geri sayım</span><b id="vCd">5 sn</b></div>
+        <input type="range" id="cd" min="0" max="15" step="1" value="5">
+        <div class="hint">Telefonu cebine koyman için süre.</div>
+      </div>
+      <div class="field toggles">
+        <label class="tg"><input type="checkbox" id="tSound" checked>Ses (her 50'de)</label>
+        <label class="tg"><input type="checkbox" id="tVib" checked>Titreşim</label>
+        <label class="tg"><input type="checkbox" id="tAutoLock" checked>Otomatik cep kilidi</label>
+        <label class="tg"><input type="checkbox" id="tAutoPause" checked>Duraksamada süre durur</label>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="ptitle"><span>Geçmiş</span><span id="hCount">0 SEANS</span></div>
+    <div class="pbody">
+      <div class="today"><span>Bugün</span><span><b id="todayN">0</b> atlama · <span id="todayT">0:00</span></span></div>
+      <ul class="hist" id="hist"></ul>
+      <div class="row2"><button class="small" id="bClear">Geçmişi sil</button><button class="small" id="bExport">CSV indir</button></div>
+    </div>
+  </section>
+
+  <footer>
+    <a href="https://baqikk.github.io/" target="_blank" rel="noopener">baqikk.github.io</a>
+    <small>uzay · mühendislik · araçlar</small>
+  </footer>
+</div>
+
+<div class="overlay" id="cdOv"><div class="cd" id="cdNum">5</div><div class="cdl">Telefonu cebine koy</div></div>
+
+<div class="overlay" id="lock">
+  <div class="lc" id="lockCount">0</div>
+  <div class="lt" id="lockTime">0:00</div>
+  <div class="ring" id="ring">
+    <svg viewBox="0 0 90 90"><circle class="bgc" cx="45" cy="45" r="40"/><circle class="fgc" id="ringFg" cx="45" cy="45" r="40"/></svg>
+    <span>AÇMAK İÇİN<br>BASILI TUT</span>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const G = 9.80665;
+
+/* ---------- Ayarlar (kalıcı) ---------- */
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('ipsayac.'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set(k, v){ try{ localStorage.setItem('ipsayac.'+k, JSON.stringify(v)); }catch(e){} }
+};
+const cfg = Object.assign({sens:1.50, gap:250, goal:0, cd:5, sound:true, vib:true, autoLock:true, autoPause:true}, store.get('cfg', {}));
+const saveCfg = () => store.set('cfg', cfg);
+
+/* ---------- Atlama algılayıcı ----------
+   Toplam ivme büyüklüğü (yerçekimi dahil) telefonun yönünden bağımsızdır, cepte işe yarar.
+   Yere iniş = tepe (> eşik). Havada = düşük ivme. Histerezis: tepe sayılır, sonra sinyal
+   ~1 g altına inmeden yeni tepe sayılmaz; ayrıca en kısa aralık kuralı. */
+const det = {
+  ema:1, armed:true, lastHit:-1e9, alpha:0.8,
+  reset(){ this.ema=1; this.armed=true; this.lastHit=-1e9; },
+  push(mag, t){
+    this.ema += this.alpha*(mag - this.ema);
+    const s = this.ema;
+    const rearm = 1 + (cfg.sens-1)*0.25;
+    if (!this.armed && s < rearm) this.armed = true;
+    if (this.armed && s > cfg.sens && t - this.lastHit >= cfg.gap){
+      this.armed = false; this.lastHit = t; return {s, hit:true};
+    }
+    return {s, hit:false};
+  }
+};
+
+/* ---------- Durum ---------- */
+let finished=false, running=false, count=0, activeMs=0, lastTick=0, startedAt=0, lastHitT=0;
+let sensorOK=false, evN=0, evT0=performance.now();
+const buf=[]; // {t,s,hit}
+let wakeLock=null;
+
+/* ---------- Ses ---------- */
+let actx=null;
+function beep(freq=880, dur=0.09, vol=0.25){
+  if(!cfg.sound) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(), g=actx.createGain();
+    o.type='square'; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime+dur);
+    o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime+dur);
+  }catch(e){}
+}
+const vib = p => { if(cfg.vib && navigator.vibrate) try{navigator.vibrate(p);}catch(e){} };
+
+/* ---------- Sensör ---------- */
+function onMotion(e){
+  const a = e.accelerationIncludingGravity;
+  if(!a || a.x===null) return;
+  sensorOK = true; evN++;
+  const t = performance.now();
+  const mag = Math.sqrt(a.x*a.x + a.y*a.y + a.z*a.z)/G;
+  const r = det.push(mag, t);
+  let hit=false;
+  if(running && r.hit){ hit=true; registerJump(t); }
+  buf.push({t, s:r.s, hit});
+  while(buf.length && t - buf[0].t > 4000) buf.shift();
+}
+async function ensureSensor(){
+  if(typeof DeviceMotionEvent === 'undefined'){ showAlert('Bu cihaz/tarayıcı hareket sensörünü desteklemiyor.'); return false; }
+  if(typeof DeviceMotionEvent.requestPermission === 'function'){
+    try{ if(await DeviceMotionEvent.requestPermission() !== 'granted'){ showAlert('Hareket sensörü izni verilmedi.'); return false; } }
+    catch(e){ showAlert('Sensör izni alınamadı.'); return false; }
+  }
+  if(!ensureSensor.bound){ window.addEventListener('devicemotion', onMotion); ensureSensor.bound=true; }
+  return true;
+}
+
+function registerJump(t){
+  count++; lastHitT = t;
+  if(cfg.autoPause && !lastTick) lastTick = t; // duraksamadan dönünce süre tekrar akar
+  const el=$('count'); el.classList.add('bump'); setTimeout(()=>el.classList.remove('bump'),90);
+  if(count % 50 === 0){ beep(count%100===0?1320:990, .12); vib(count%100===0?[60,60,60]:40); }
+  if(cfg.goal && count === cfg.goal){ beep(660,.15); setTimeout(()=>beep(990,.15),170); setTimeout(()=>beep(1320,.3),340); vib([200,100,200,100,400]); }
+  render();
+}
+
+/* ---------- Wake Lock ---------- */
+async function lockScreenOn(){
+  try{ if('wakeLock' in navigator){ wakeLock = await navigator.wakeLock.request('screen'); } }catch(e){}
+}
+function releaseWake(){ try{ wakeLock && wakeLock.release(); }catch(e){} wakeLock=null; }
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState==='visible' && running) lockScreenOn();
+  if(document.visibilityState==='hidden' && running) showAlert('Uygulama arka plana geçti; ekran kapalıyken sayım durur. Seans sürerken ekranı açık bırak.');
+});
+
+/* ---------- Akış ---------- */
+let cdTimer=null;
+async function start(){
+  if(!(await ensureSensor())) return;
+  if(finished){ finished=false; reset(); }
+  beep(1,.001,0); // ses bağlamını kullanıcı dokunuşuyla aç
+  await lockScreenOn();
+  if(cfg.cd>0){
+    let n=cfg.cd; $('cdNum').textContent=n; $('cdOv').classList.add('show'); setState('countdown');
+    beep(660,.08);
+    cdTimer=setInterval(()=>{
+      n--;
+      if(n<=0){ clearInterval(cdTimer); cdTimer=null; $('cdOv').classList.remove('show'); go(); }
+      else { $('cdNum').textContent=n; beep(n<=3?880:660,.08); vib(30); }
+    },1000);
+  } else go();
+}
+function go(){
+  beep(1320,.2); vib(150);
+  running=true; det.reset(); startedAt = startedAt || Date.now();
+  lastTick=performance.now(); lastHitT=lastTick;
+  setState('run');
+  if(cfg.autoLock) openLock();
+  setTimeout(()=>{ if(running && !sensorOK) showAlert('Sensörden veri gelmiyor. Sayfa HTTPS üzerinden açılmalı ve tarayıcı hareket sensörüne izin vermeli (Chrome: Site ayarları → Hareket sensörleri).'); },1500);
+}
+function stop(){
+  if(cdTimer){ clearInterval(cdTimer); cdTimer=null; $('cdOv').classList.remove('show'); releaseWake(); setState(count?'paused':'idle'); return; }
+  tick(); running=false; releaseWake(); closeLock();
+  beep(440,.2); vib(100);
+  if(count>0){ saveSession(); finished=true; }
+  setState('done');
+}
+function reset(){
+  if(running) return;
+  count=0; activeMs=0; startedAt=0; det.reset(); setState('idle'); render();
+}
+function saveSession(){
+  const h = store.get('hist', []);
+  h.unshift({d:startedAt||Date.now(), n:count, ms:Math.round(activeMs)});
+  store.set('hist', h.slice(0,500));
+  renderHist();
+}
+
+/* ---------- Zaman ---------- */
+function tick(){
+  const now=performance.now();
+  if(running && lastTick){
+    if(cfg.autoPause && now - lastHitT > 2500){ // 2.5 sn atlama yok → süreyi durdur
+      activeMs += Math.max(0, (lastHitT+2500) - lastTick); lastTick = 0;
+    } else { activeMs += now - lastTick; lastTick = now; }
+  }
+}
+const fmt = ms => { const s=Math.floor(ms/1000); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+
+/* ---------- Arayüz ---------- */
+function setState(s){
+  const map={idle:['HAZIR','BEKLEMEDE',''],countdown:['GERİ SAYIM','HAZIRLAN','warn'],run:['SAYIYOR','AKTİF','on'],paused:['DURDU','DURAKLATILDI','warn'],done:['TAMAM','KAYDEDİLDİ','']};
+  const [a,b,c]=map[s]||map.idle;
+  $('stxt').textContent=a; $('ptState').textContent=b; $('sdot').className='dot '+c;
+  const st=$('bStart');
+  if(s==='run'||s==='countdown'){ st.textContent='Durdur'; st.className='stop'; }
+  else { st.textContent = 'Başlat'; st.className='primary'; }
+  $('bReset').disabled = s==='run'||s==='countdown';
+  $('bLock').disabled = s!=='run'; $('bMinus').disabled = count===0;
+  if(s==='done'){ startedAt=0; }
+}
+function render(){
+  $('count').textContent=count; $('lockCount').textContent=count;
+  $('sTime').textContent=fmt(activeMs); $('lockTime').textContent=fmt(activeMs);
+  $('sRate').textContent = activeMs>5000 ? Math.round(count/(activeMs/60000)) : 0;
+  $('sGoal').textContent = cfg.goal ? cfg.goal : '—';
+  const gb=$('goalbar'); gb.style.visibility = cfg.goal?'visible':'hidden';
+  if(cfg.goal){ const p=Math.min(1,count/cfg.goal); $('goalfill').style.width=(p*100)+'%'; gb.classList.toggle('done',p>=1); }
+  $('bMinus').disabled = count===0;
+}
+function showAlert(msg){ const a=$('alert'); a.textContent=msg; a.classList.add('show'); }
+
+function renderHist(){
+  const h=store.get('hist',[]), ul=$('hist'); ul.innerHTML='';
+  $('hCount').textContent=h.length+' SEANS';
+  if(!h.length){ ul.innerHTML='<li class="empty" style="display:block">Henüz seans yok</li>'; }
+  const today=new Date().toDateString(); let tn=0, tms=0;
+  h.forEach((r,i)=>{
+    const d=new Date(r.d);
+    if(d.toDateString()===today){ tn+=r.n; tms+=r.ms; }
+    if(i<60){
+      const li=document.createElement('li');
+      li.innerHTML=`<span class="d">${d.toLocaleDateString('tr-TR',{day:'2-digit',month:'short'})} ${d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}</span><span class="t">${fmt(r.ms)}</span><span class="c">${r.n}</span>`;
+      ul.appendChild(li);
+    }
+  });
+  $('todayN').textContent=tn; $('todayT').textContent=fmt(tms);
+}
+
+/* ---------- Cep kilidi ---------- */
+function openLock(){ $('lock').classList.add('show'); }
+function closeLock(){ $('lock').classList.remove('show'); holdCancel(); }
+let holdRaf=null, holdT0=0;
+const HOLD=1500, fg=$('ringFg');
+function holdStart(e){ e.preventDefault(); holdT0=performance.now(); const step=()=>{ const p=Math.min(1,(performance.now()-holdT0)/HOLD); fg.style.strokeDashoffset=251*(1-p); if(p>=1){ holdCancel(); closeLock(); vib(50); } else holdRaf=requestAnimationFrame(step); }; holdRaf=requestAnimationFrame(step); }
+function holdCancel(){ if(holdRaf) cancelAnimationFrame(holdRaf); holdRaf=null; fg.style.strokeDashoffset=251; }
+const ring=$('ring');
+ring.addEventListener('pointerdown',holdStart); ['pointerup','pointercancel','pointerleave'].forEach(ev=>ring.addEventListener(ev,holdCancel));
+$('lock').addEventListener('contextmenu',e=>e.preventDefault());
+$('lock').addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+
+/* ---------- Grafik ---------- */
+const cv=$('graph'), cx=cv.getContext('2d');
+function draw(){
+  const dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight;
+  if(cv.width!==W*dpr||cv.height!==H*dpr){ cv.width=W*dpr; cv.height=H*dpr; }
+  cx.setTransform(dpr,0,0,dpr,0,0); cx.clearRect(0,0,W,H);
+  const maxG=Math.max(3, cfg.sens+0.6), y=g=>H-4-(g/maxG)*(H-8), now=performance.now();
+  cx.strokeStyle='rgba(120,170,195,.12)'; cx.lineWidth=1;
+  for(let g=1; g<maxG; g++){ cx.beginPath(); cx.moveTo(0,y(g)+.5); cx.lineTo(W,y(g)+.5); cx.stroke(); }
+  cx.fillStyle='rgba(109,130,145,.8)'; cx.font='9px monospace'; for(let g=1; g<maxG; g++) cx.fillText(g+'g',3,y(g)-2);
+  cx.strokeStyle='rgba(232,176,74,.8)'; cx.setLineDash([4,4]); cx.beginPath(); cx.moveTo(0,y(cfg.sens)); cx.lineTo(W,y(cfg.sens)); cx.stroke(); cx.setLineDash([]);
+  if(buf.length>1){
+    cx.strokeStyle='#66d9ef'; cx.lineWidth=1.5; cx.shadowColor='rgba(102,217,239,.6)'; cx.shadowBlur=6; cx.beginPath();
+    buf.forEach((p,i)=>{ const X=W-(now-p.t)/4000*W, Y=y(Math.min(p.s,maxG)); i?cx.lineTo(X,Y):cx.moveTo(X,Y); });
+    cx.stroke(); cx.shadowBlur=0;
+    cx.fillStyle='#6fd08c'; buf.forEach(p=>{ if(p.hit){ const X=W-(now-p.t)/4000*W; cx.fillRect(X-1,0,2,H); }});
+  }
+}
+let uiLast=0;
+function loop(t){
+  tick();
+  if(t-uiLast>100){ render(); uiLast=t; }
+  if(!$('lock').classList.contains('show')) draw();
+  if(t-evT0>1000){ $('hz').textContent = (sensorOK? Math.round(evN*1000/(t-evT0)) : '—')+' Hz'; evN=0; evT0=t; }
+  requestAnimationFrame(loop);
+}
+
+/* ---------- Kontroller ---------- */
+const bind=(id,key,fmtv,num=true)=>{ const el=$(id), out=$('v'+id[0].toUpperCase()+id.slice(1));
+  el.value=cfg[key]; out.textContent=fmtv(cfg[key]);
+  el.addEventListener('input',()=>{ cfg[key]=num?parseFloat(el.value):el.value; out.textContent=fmtv(cfg[key]); saveCfg(); render(); }); };
+bind('sens','sens',v=>v.toFixed(2)+' g');
+bind('gap','gap',v=>v+' ms');
+bind('goal','goal',v=>v?v:'Yok');
+bind('cd','cd',v=>v+' sn');
+[['tSound','sound'],['tVib','vib'],['tAutoLock','autoLock'],['tAutoPause','autoPause']].forEach(([id,k])=>{ const el=$(id); el.checked=cfg[k]; el.addEventListener('change',()=>{cfg[k]=el.checked; saveCfg();}); });
+
+$('bStart').addEventListener('click',()=> (running||cdTimer)? stop() : start());
+$('bReset').addEventListener('click',reset);
+$('bLock').addEventListener('click',openLock);
+$('bMinus').addEventListener('click',()=>{ if(count>0){count--; render();} });
+$('bClear').addEventListener('click',()=>{ if(confirm('Tüm geçmiş silinsin mi?')){ store.set('hist',[]); renderHist(); } });
+$('bExport').addEventListener('click',()=>{
+  const h=store.get('hist',[]); if(!h.length) return;
+  const csv='tarih,atlama,sure_sn\n'+h.map(r=>new Date(r.d).toISOString()+','+r.n+','+Math.round(r.ms/1000)).join('\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='ip-seanslari.csv'; a.click();
+});
+
+if(!window.isSecureContext) showAlert('Sayfa HTTPS üzerinden açılmadığı için hareket sensörü çalışmayabilir. GitHub Pages adresinden aç.');
+// Test kancası (konsoldan): window.__ip = {det,cfg}
+window.__ip={det,cfg};
+setState('idle'); render(); renderHist(); ensureSensor.bound=false;
+requestAnimationFrame(loop);
+// Sayfa açılınca sensörü dinlemeye başla (izin istemeyen tarayıcılarda grafik hemen akar)
+if(typeof DeviceMotionEvent!=='undefined' && typeof DeviceMotionEvent.requestPermission!=='function'){ window.addEventListener('devicemotion',onMotion); ensureSensor.bound=true; }
+})();
+</script>
+</body>
+</html>
