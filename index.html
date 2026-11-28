@@ -14,7 +14,7 @@
 /* Kelime Avcısı / Yörünge Simülatörü ortak dili: yarı saydam koyu paneller, ince çizgiler,
    keskin köşeler, köşe işaretleri, Chakra Petch başlıklar, tek amber vurgu. */
 :root{
-  --void:#030507; --bg:#05080b; --solid:#080c10; --panel:rgba(8,12,16,.82);
+  --void:#030507; --bg:#05080b; --solid:#080c10; --panel:rgba(8,12,16,.74);
   --raise:rgba(140,196,212,.045); --raise2:rgba(140,196,212,.11);
   --line:rgba(140,196,212,.15); --line2:rgba(140,196,212,.28); --line3:rgba(140,196,212,.5);
   --ink:#d9e7eb; --dim:#86a0a8; --faint:#56696f; --cyan:#9fd6e4;
@@ -22,14 +22,14 @@
   --good:#68d3a0; --warn:#f2c85b; --bad:#ff6f6f;
   --well:rgba(3,5,7,.45); --glow1:rgba(159,214,228,.07); --glow2:rgba(255,181,71,.04);
   --shadow:0 12px 32px rgba(0,0,0,.5);
-  --pul:159,214,228; --star:200,220,230;
+  --pul:159,214,228; --star:200,220,230; --acc-rgb:255,181,71; --good-rgb:104,211,160;
   --f-disp:"Chakra Petch","Segoe UI",system-ui,sans-serif;
   --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   color-scheme:dark;
 }
 :root[data-mode="light"]{
-  --void:#e6dcc8; --bg:#efe7d6; --solid:#f7f2e7; --panel:rgba(250,246,237,.9);
+  --void:#e6dcc8; --bg:#efe7d6; --solid:#f7f2e7; --panel:rgba(250,246,237,.8);
   --raise:rgba(80,70,50,.04); --raise2:rgba(80,70,50,.09);
   --line:rgba(90,78,58,.18); --line2:rgba(90,78,58,.32); --line3:rgba(90,78,58,.55);
   --ink:#24211c; --dim:#61594c; --faint:#8d8473; --cyan:#2d6b78;
@@ -37,7 +37,7 @@
   --good:#2f8656; --warn:#9a6d0a; --bad:#bb3f33;
   --well:#f3ecdf; --glow1:rgba(45,107,120,.06); --glow2:rgba(180,111,12,.07);
   --shadow:0 8px 22px rgba(90,70,40,.12);
-  --pul:45,107,120; --star:90,78,58;
+  --pul:45,107,120; --star:90,78,58; --acc-rgb:180,111,12; --good-rgb:47,134,86;
   color-scheme:light;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -63,7 +63,7 @@ h1{margin:0;font:700 16px/1 var(--f-disp);letter-spacing:.16em;text-transform:up
 .mode svg{width:17px;height:17px}
 
 /* pencereler */
-.panel{position:relative;background:var(--panel);border:1px solid var(--line2);box-shadow:var(--shadow);margin-bottom:12px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.panel{position:relative;background:var(--panel);border:1px solid var(--line2);box-shadow:var(--shadow);margin-bottom:12px;backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px)}
 .panel::before,.panel::after{content:"";position:absolute;width:7px;height:7px;pointer-events:none}
 .panel::before{left:-1px;top:-1px;border-left:1px solid var(--accent);border-top:1px solid var(--accent)}
 .panel::after{right:-1px;bottom:-1px;border-right:1px solid var(--line3);border-bottom:1px solid var(--line3)}
@@ -162,6 +162,36 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;background:var(--soli
 .ring .bgc{stroke:#141c20}.ring .fgc{stroke:#ffb547;stroke-dasharray:251;stroke-dashoffset:251}
 .ring span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 8.5px/1.3 var(--f-disp);letter-spacing:.15em;color:#3d4d52;text-align:center}
 
+/* görev şeridi + görevler paneli */
+.mbar{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 10px;border:1px solid var(--line2);background:var(--panel);padding:8px 12px 10px;margin-bottom:12px;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.mbar .lbl{font:600 9.5px/1 var(--f-disp);letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
+.mbar .nm{font:600 12px/1.2 var(--f-disp);letter-spacing:.1em;text-transform:uppercase;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mbar .ct{font:500 11.5px/1 var(--f-mono);color:var(--accent);white-space:nowrap}
+.pbar{grid-column:1/-1;height:4px;background:var(--line);position:relative;overflow:hidden}
+.pbar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--accent);transition:width .3s}
+.pbar i::after{content:"";position:absolute;right:0;top:0;bottom:0;width:20px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5))}
+#mini{display:block;width:100%;height:170px;background:var(--well);border:1px solid var(--line);margin-bottom:12px}
+.life{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.life b{font:500 26px/1 var(--f-mono);color:var(--ink);font-variant-numeric:tabular-nums}
+.life span{font:600 10px var(--f-disp);letter-spacing:.16em;color:var(--faint);text-transform:uppercase}
+.tiers{list-style:none;margin:12px 0 0;padding:0}
+.tiers li{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:start;padding:9px 2px;border-bottom:1px solid var(--line)}
+.tiers li:last-child{border-bottom:0}
+.tiers .ic{width:12px;height:12px;border:1px solid var(--line3);margin-top:3px;transform:rotate(45deg);justify-self:center}
+.tiers li.done .ic{background:var(--good);border-color:var(--good)}
+.tiers li.cur .ic{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);animation:pulse 1.6s infinite}
+.tiers .t b{display:block;font:600 12px/1.2 var(--f-disp);letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+.tiers .t span{font-size:12px;color:var(--dim);line-height:1.4}
+.tiers li.lock .t b,.tiers li.lock .t span{color:var(--faint)}
+.tiers .n{font:500 11.5px var(--f-mono);color:var(--dim);white-space:nowrap}
+.tiers li.done .n{color:var(--good)} .tiers li.cur .n{color:var(--accent)}
+.tiers li.done,.tiers li.view{cursor:pointer}
+.tiers li.view{background:var(--raise2)}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-140%);z-index:60;min-width:260px;max-width:92vw;background:var(--panel);border:1px solid var(--accent);padding:12px 16px;text-align:center;transition:transform .45s cubic-bezier(.2,.9,.3,1.2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.toast.show{transform:translate(-50%,0)}
+.toast .lbl{font:600 9.5px/1 var(--f-disp);letter-spacing:.22em;color:var(--accent);text-transform:uppercase}
+.toast b{display:block;font:700 16px/1.2 var(--f-disp);letter-spacing:.12em;text-transform:uppercase;margin:6px 0 3px}
+.toast span{font-size:12px;color:var(--dim)}
 footer{display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:18px;font:500 11px/1.4 var(--f-mono);color:var(--faint)}
 footer a{color:var(--dim);text-decoration:none;border-bottom:1px solid var(--line2)}
 footer small{font-size:10px;opacity:.8}
@@ -175,10 +205,17 @@ footer small{font-size:10px;opacity:.8}
     <div class="brand">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><path d="M12 7.5v6M12 13.5l-3 6M12 13.5l3 6M8 10.5h8"/><path d="M4 9c0 9 16 9 16 0" stroke-dasharray="2 2"/></svg>
       <h1>İp Sayacı</h1>
-      <span class="ver">v0.4</span>
+      <span class="ver">v0.5</span>
     </div>
     <div class="status"><span class="dot" id="sdot"></span><span id="stxt">HAZIR</span></div>
     <button class="mode" id="modeBtn" type="button" aria-label="Gündüz moduna geç"></button>
+  </div>
+
+  <div class="mbar" id="mbar" title="Görevlere git">
+    <span class="lbl">Görev <span id="mNo">1/10</span></span>
+    <span class="nm" id="mName">—</span>
+    <span class="ct" id="mCt">0 / 100</span>
+    <div class="pbar"><i id="mFill"></i></div>
   </div>
 
   <div class="alert" id="alert"></div>
@@ -270,6 +307,18 @@ footer small{font-size:10px;opacity:.8}
     </div>
   </section>
 
+  <section class="panel" id="missions">
+    <div class="ptitle"><span>Görevler</span><span id="tierHdr">PULSAR</span></div>
+    <div class="pbody">
+      <canvas id="mini" aria-hidden="true"></canvas>
+      <div class="life"><span>Toplam atlama (tüm zamanlar)</span><b id="lifeN">0</b></div>
+      <div class="pbar" style="height:5px"><i id="lifeFill"></i></div>
+      <div class="hint" id="nextTxt"></div>
+      <ul class="tiers" id="tiers"></ul>
+      <div class="hint">Açılmış bir aşamaya dokunursan o hali önizlenir; tekrar dokununca güncel hale döner.</div>
+    </div>
+  </section>
+
   <section class="panel">
     <div class="ptitle"><span>Geçmiş</span><span id="hCount">0 SEANS</span></div>
     <div class="pbody">
@@ -285,6 +334,7 @@ footer small{font-size:10px;opacity:.8}
   </footer>
 </div>
 
+<div class="toast" id="toast"><div class="lbl">Yeni aşama açıldı</div><b id="toastName"></b><span id="toastDesc"></span></div>
 <div class="overlay" id="cdOv"><div class="cd" id="cdNum">5</div><div class="cdl">Telefonu cebine koy</div></div>
 
 <div class="overlay" id="lock">
@@ -437,7 +487,7 @@ function registerJump(t){
     if(c){ c.pauseAfter = dt; vib([30,40,30]); }
     sets.push({n:1, t0:t, t1:t, iv:[]});
   } else { c.n++; c.t1=t; c.iv.push(dt); }
-  lastJumpT=t; setsDirty=true; flash=1; hitMarks.push(t); if(hitMarks.length>40) hitMarks.shift();
+  lastJumpT=t; setsDirty=true; flash=Math.max(flash,1); checkTier(); hitMarks.push(t); if(hitMarks.length>40) hitMarks.shift();
   if(cfg.autoPause && !lastTick) lastTick = t; // duraksamadan dönünce süre tekrar akar
   const el=$('count'); el.classList.add('bump'); setTimeout(()=>el.classList.remove('bump'),90);
   if(count % 50 === 0){ beep(count%100===0?1320:990, .12); vib(count%100===0?[60,60,60]:40); }
@@ -492,11 +542,77 @@ function reset(){
   count=0; activeMs=0; startedAt=0; sets=[]; lastJumpT=0; hitMarks=[]; setsDirty=true; det.reset(); setState('idle'); render();
 }
 function saveSession(){
+  life += count; store.set('life', life); sessBase = 0;
   const h = store.get('hist', []);
   h.unshift({d:startedAt||Date.now(), n:count, ms:Math.round(activeMs), s:sets.map(x=>x.n)});
   store.set('hist', h.slice(0,500));
   renderHist();
 }
+
+/* ---------- Görevler / pulsar aşamaları ---------- */
+const TIERS = [
+  {n:0,      name:'Sönük nötron yıldızı', d:'Yeni doğmuş, zayıf ışınlı bir pulsar.'},
+  {n:100,    name:'İlk sinyal',           d:'Işınlar güçlenir, sinyal netleşir.'},
+  {n:500,    name:'Manyetosfer',          d:'Yıldızın çevresinde manyetik halkalar belirir.'},
+  {n:1000,   name:'Manyetar',             d:'Dönen manyetik alan çizgileri, amber parıltı.'},
+  {n:2500,   name:'Pulsar gezegeni',      d:'Yörüngeye bir gezegen girer; PSR B1257+12 gibi.'},
+  {n:5000,   name:'Yığılma diski',        d:'Pulsarın etrafında dönen sıcak madde diski.'},
+  {n:10000,  name:'Çift pulsar',          d:'Bir eş pulsar gelir; ikisi birlikte kütleçekim dalgaları yayar.'},
+  {n:25000,  name:'Hızlı radyo patlamaları', d:'Arada bir uzayı aydınlatan kısa, güçlü patlamalar.'},
+  {n:50000,  name:'Pulsar bulutsusu',     d:'Yengeç Bulutsusu gibi parlayan gaz bulutu.'},
+  {n:100000, name:'Kuasar',               d:'Bambaşka bir şey: kara delik, ışık halkası ve devasa jetler.'}
+];
+let life = store.get('life', null);
+if(life===null){ life = store.get('hist',[]).reduce((a,r)=>a+r.n,0); store.set('life', life); }
+let sessBase = 0;              // bu seansta 'life'a henüz yazılmamış sayım = count
+let viewTier = null;           // önizleme
+const qs = new URLSearchParams(location.search);
+if(qs.has('onizle')) viewTier = Math.max(0, Math.min(TIERS.length-1, parseInt(qs.get('onizle'))||0));
+const lifeNow = () => life + (finished ? 0 : count);
+const tierOf = n => { let k=0; TIERS.forEach((t,i)=>{ if(n>=t.n) k=i; }); return k; };
+const nf = n => n.toLocaleString('tr-TR');
+let lastTier = tierOf(lifeNow());
+function checkTier(){
+  const k = tierOf(lifeNow());
+  if(k > lastTier){
+    lastTier = k; const t = TIERS[k];
+    $('toastName').textContent = t.name; $('toastDesc').textContent = t.d;
+    const ts=$('toast'); ts.classList.add('show'); setTimeout(()=>ts.classList.remove('show'), 4200);
+    beep(523,.12); setTimeout(()=>beep(659,.12),140); setTimeout(()=>beep(784,.12),280); setTimeout(()=>beep(1047,.35),420);
+    vib([80,60,80,60,250]); flash = 3; tiersDirty = true;
+  }
+}
+let tiersDirty = true;
+function renderMissions(){
+  const L = lifeNow(), k = tierOf(L), nx = TIERS[k+1];
+  $('mNo').textContent = (k+1)+'/'+TIERS.length;
+  if(nx){
+    const p = (L - TIERS[k].n)/(nx.n - TIERS[k].n);
+    $('mName').textContent = nx.name; $('mCt').textContent = nf(L)+' / '+nf(nx.n);
+    $('mFill').style.width = (p*100)+'%'; $('lifeFill').style.width = (p*100)+'%';
+    $('nextTxt').textContent = 'Sonraki: '+nx.name+' · '+nf(nx.n-L)+' atlama kaldı';
+  } else {
+    $('mName').textContent = 'Tüm aşamalar tamam'; $('mCt').textContent = nf(L);
+    $('mFill').style.width='100%'; $('lifeFill').style.width='100%'; $('nextTxt').textContent='Kuasar senin. Saymaya devam.';
+  }
+  $('lifeN').textContent = nf(L);
+  const shown = viewTier ?? k;
+  $('tierHdr').textContent = (viewTier!==null ? 'ÖNİZLEME · ' : '') + TIERS[shown].name.toLocaleUpperCase('tr-TR');
+  if(tiersDirty){
+    $('tiers').innerHTML = TIERS.map((t,i)=>{
+      const cls = i<=k ? (i===k?'done cur':'done') : 'lock';
+      return `<li class="${cls}${viewTier===i?' view':''}" data-i="${i}"><span class="ic"></span><span class="t"><b>${i<=k||i===k+1?t.name:'???'}</b><span>${i<=k||i===k+1?t.d:'Kilitli'}</span></span><span class="n">${nf(t.n)}</span></li>`;
+    }).join('');
+    tiersDirty = false;
+  }
+}
+$('tiers').addEventListener('click', e=>{
+  const li = e.target.closest('li'); if(!li) return;
+  const i = +li.dataset.i, k = tierOf(lifeNow());
+  if(i > k) return;
+  viewTier = (viewTier===i || i===k) ? null : i; tiersDirty = true; renderMissions();
+});
+$('mbar').addEventListener('click', ()=> $('missions').scrollIntoView({behavior:'smooth'}));
 
 /* ---------- Zaman ---------- */
 function tick(){
@@ -614,7 +730,7 @@ function draw(){
 /* ---------- Tema (Kelime Avcısı ile aynı gece/gündüz) ---------- */
 let pal={};
 function readPal(){ const cs=getComputedStyle(document.documentElement), g=k=>cs.getPropertyValue(k).trim();
-  pal={line:g('--line'),faint:g('--faint'),accent:g('--accent'),cyan:g('--cyan'),good:g('--good'),pul:g('--pul'),star:g('--star')}; }
+  pal={line:g('--line'),faint:g('--faint'),accent:g('--accent'),cyan:g('--cyan'),good:g('--good'),pul:g('--pul'),star:g('--star'),accRgb:g('--acc-rgb')}; }
 const ICON_MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
 const ICON_SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>';
 function applyMode(m){ document.documentElement.dataset.mode=m; const l=m==='light';
@@ -623,42 +739,137 @@ function applyMode(m){ document.documentElement.dataset.mode=m; const l=m==='lig
 applyMode(store.get('mode', (window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark'));
 $('modeBtn').addEventListener('click',()=>{ const m=document.documentElement.dataset.mode==='light'?'dark':'light'; applyMode(m); store.set('mode',m); });
 
-/* ---------- Arka plan: pulsar ----------
-   Kelime Avcısı'ndaki pulsar çiziminin tam ekran hali: eğik eksen etrafında dönen iki ışın,
-   halkalar ve parlak çekirdek. Her sayılan atlamada kısa bir parlama. */
+/* ---------- Arka plan: gelişen pulsar ----------
+   Kelime Avcısı'ndaki pulsar çiziminden türedi. Toplam atlama arttıkça yeni katmanlar açılır
+   (TIERS). Aynı çizim hem arka planda (sağ üst) hem Görevler panelindeki küçük pencerede kullanılır. */
 const sky=$('sky'), sx=sky.getContext('2d');
+const mini=$('mini'), mx=mini.getContext('2d');
 const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-let stars=[], flash=0, skyW=0, skyH=0;
+let stars=[], flash=0, skyW=0, skyH=0, miniW=0, miniH=0;
+const TAU=Math.PI*2;
 function sizeSky(){
   const dpr=Math.min(2, window.devicePixelRatio||1); skyW=innerWidth; skyH=innerHeight;
   sky.width=skyW*dpr; sky.height=skyH*dpr; sx.setTransform(dpr,0,0,dpr,0,0);
-  stars=Array.from({length:Math.round(skyW*skyH/5200)},()=>[Math.random()*skyW,Math.random()*skyH,Math.random()*1.1+.3,Math.random()*6.28]);
+  stars=Array.from({length:Math.round(skyW*skyH/5200)},()=>[Math.random(),Math.random(),Math.random()*1.1+.3,Math.random()*6.28]);
+  miniW=mini.clientWidth; miniH=mini.clientHeight; mini.width=miniW*dpr; mini.height=miniH*dpr; mx.setTransform(dpr,0,0,dpr,0,0);
 }
 sizeSky(); addEventListener('resize',sizeSky);
-function drawSky(t){
-  const W=skyW,H=skyH, P=pal.pul||'159,214,228', S=pal.star||'200,220,230', tt=reduceMotion? .3 : t/1000;
-  sx.clearRect(0,0,W,H);
-  stars.forEach(([x,y,r,p])=>{ sx.fillStyle=`rgba(${S},${.25+.25*Math.sin(tt*.8+p)})`; sx.fillRect(x,y,r,r); });
-  const C={x:W*.5, y:Math.min(H*.3, 300)}, R=Math.max(W,H)*.75, ph=tt*1.1, ax=.45, f=flash;
-  const beam=dir=>{ const a=ph+dir*Math.PI, bx=Math.sin(ax)*Math.cos(a), by=-Math.cos(ax)*(dir?-1:1), bz=Math.sin(ax)*Math.sin(a);
-    const len=R*Math.hypot(bx,by), ang=Math.atan2(by,bx), wd=.12+.04*f;
-    const g=sx.createLinearGradient(C.x,C.y,C.x+Math.cos(ang)*len,C.y+Math.sin(ang)*len);
-    g.addColorStop(0,`rgba(${P},${.30+.35*f})`); g.addColorStop(1,`rgba(${P},0)`);
-    sx.save(); sx.globalAlpha=.35+.35*Math.max(0,bz); sx.fillStyle=g; sx.beginPath(); sx.moveTo(C.x,C.y); sx.arc(C.x,C.y,len,ang-wd,ang+wd); sx.closePath(); sx.fill(); sx.restore(); };
+const rgba=(c,a)=>`rgba(${c},${Math.max(0,Math.min(1,a))})`;
+
+function drawPulsar(c, X, Y, S, tt, tier, f, P, A){
+  // 8: bulutsu
+  if(tier>=8){
+    for(let i=0;i<7;i++){
+      const a=i*0.9+tt*0.015*(i%2?1:-1), d=(40+i*22)*S, r=(70+i*18)*S, bx=X+Math.cos(a)*d, by=Y+Math.sin(a)*d*0.7;
+      const g=c.createRadialGradient(bx,by,0,bx,by,r); const col=i%3===0?A:P;
+      g.addColorStop(0,rgba(col,.10)); g.addColorStop(1,rgba(col,0)); c.fillStyle=g; c.beginPath(); c.arc(bx,by,r,0,TAU); c.fill();
+    }
+    c.save(); c.strokeStyle=rgba(A,.12); c.lineWidth=1;
+    for(let i=0;i<9;i++){ const a=i*0.7+tt*0.02; c.beginPath(); for(let k=0;k<=20;k++){ const u=k/20, rr=(30+u*140)*S, aa=a+Math.sin(u*5+i)*0.25; const px=X+Math.cos(aa)*rr, py=Y+Math.sin(aa)*rr*0.75; k?c.lineTo(px,py):c.moveTo(px,py);} c.stroke(); }
+    c.restore();
+  }
+  // 6+: kütleçekim dalgaları (çift sistemden yayılır)
+  if(tier>=6){
+    c.save(); c.lineWidth=1.3;
+    for(let k=0;k<7;k++){ const age=((tt*0.22)+k/7)%1, r=(28+age*460)*S;
+      c.strokeStyle=rgba(k%2?A:P,(1-age)*0.28); c.beginPath(); c.ellipse(X,Y,r,r*0.45,-0.18,0,TAU); c.stroke(); }
+    c.restore();
+  }
+  if(tier>=9){ drawQuasar(c,X,Y,S,tt,f,P,A); return; }
+
+  // çift sistem: ana pulsar ağırlık merkezi etrafında küçük yörünge
+  let cx=X, cy=Y, ca=0;
+  if(tier>=6){ ca=tt*0.9; cx=X-Math.cos(ca)*14*S; cy=Y-Math.sin(ca)*6*S; }
+
+  // 5: yığılma diski (arka yarı)
+  const disk=(back)=>{ c.save(); c.translate(cx,cy); c.rotate(-0.18);
+    [[62,.25],[52,.4],[42,.55]].forEach(([r,al],i)=>{ c.strokeStyle=rgba(A,al); c.lineWidth=(3-i*.5)*S+.5; c.setLineDash([10*S+3,6*S+2]); c.lineDashOffset=-tt*(30+i*14);
+      c.beginPath(); c.ellipse(0,0,r*S,r*S*.26,0,back?Math.PI:0,back?TAU:Math.PI); c.stroke(); });
+    c.restore(); };
+  if(tier>=5) disk(true);
+
+  // ışınlar
+  const ph=tt*1.1, ax=.45, bA=[.18,.32,.34,.36,.37,.38,.42,.44,.46][tier]||.4, bL=(tier>=1?720:420)*S;
+  let axAng=0;
+  const beam=(dir)=>{ const a=ph+dir*Math.PI, bx=Math.sin(ax)*Math.cos(a), by=-Math.cos(ax)*(dir?-1:1), bz=Math.sin(ax)*Math.sin(a);
+    const len=bL*Math.hypot(bx,by), ang=Math.atan2(by,bx), wd=.11+.04*Math.min(f,1); if(!dir) axAng=ang;
+    const g=c.createLinearGradient(cx,cy,cx+Math.cos(ang)*len,cy+Math.sin(ang)*len);
+    g.addColorStop(0,rgba(tier>=3?A:P,.35+.3*Math.min(f,1))); g.addColorStop(.35,rgba(P,.18)); g.addColorStop(1,rgba(P,0));
+    c.save(); c.globalAlpha=bA+.35*Math.max(0,bz); c.fillStyle=g; c.beginPath(); c.moveTo(cx,cy); c.arc(cx,cy,len,ang-wd,ang+wd); c.closePath(); c.fill(); c.restore(); };
   beam(0); beam(1);
-  sx.save(); sx.strokeStyle=`rgba(${P},${.16+.2*f})`; sx.lineWidth=1;
-  [[40,17],[64,27],[96,40]].forEach(([a,b],i)=>{ sx.setLineDash(i===2?[2,5]:[]); sx.beginPath(); sx.ellipse(C.x,C.y,a,b,0,0,6.2832); sx.stroke(); });
-  sx.restore();
-  const cr=26+10*f, g2=sx.createRadialGradient(C.x,C.y,0,C.x,C.y,cr);
-  g2.addColorStop(0,`rgba(255,255,255,${.55+.4*f})`); g2.addColorStop(.35,`rgba(${P},${.45+.3*f})`); g2.addColorStop(1,`rgba(${P},0)`);
-  sx.fillStyle=g2; sx.beginPath(); sx.arc(C.x,C.y,cr,0,6.2832); sx.fill();
-  flash*=0.9;
+
+  // 2: manyetosfer halkaları
+  if(tier>=2){ c.save(); c.lineWidth=1;
+    [[38,16],[60,26],[90,38]].forEach(([a,b],i)=>{ c.strokeStyle=rgba(P,.2+.15*Math.min(f,1)); c.setLineDash(i===2?[2,5]:[]); c.beginPath(); c.ellipse(cx,cy,a*S,b*S,0,0,TAU); c.stroke(); });
+    c.restore(); }
+  // 3: manyetar alan çizgileri (ışın ekseni boyunca dipol ilmekleri)
+  if(tier>=3){ c.save(); c.lineWidth=1; const pa=axAng+Math.PI/2;
+    for(const sd of [-1,1]) for(let i=1;i<=3;i++){ const a=(10+i*11)*S, off=a*0.92;
+      c.strokeStyle=rgba(A,.28-.05*i); c.beginPath(); c.ellipse(cx+Math.cos(pa)*off*sd, cy+Math.sin(pa)*off*sd, a, a*.55, axAng, 0, TAU); c.stroke(); }
+    c.restore(); }
+  // 4: gezegen
+  if(tier>=4){ const pa=tt*0.45, ox=Math.cos(pa)*130*S, oy=Math.sin(pa)*44*S;
+    c.save(); c.translate(cx,cy); c.rotate(-0.18); c.strokeStyle=rgba(P,.22); c.setLineDash([2,4]); c.beginPath(); c.ellipse(0,0,130*S,44*S,0,0,TAU); c.stroke(); c.setLineDash([]);
+    const pr=5*S+1.5, g=c.createRadialGradient(ox-pr*.4,oy-pr*.4,0,ox,oy,pr); g.addColorStop(0,'#e9d7b0'); g.addColorStop(1,'#6b5a3e');
+    c.fillStyle=g; c.beginPath(); c.arc(ox,oy,pr,0,TAU); c.fill(); c.restore(); }
+  // 6: eş pulsar
+  if(tier>=6){ const ex=X+Math.cos(ca)*34*S, ey=Y+Math.sin(ca)*15*S, p2=tt*1.7;
+    for(const d of [0,1]){ const a=p2+d*Math.PI, ang=Math.atan2(-Math.cos(.6)*(d?-1:1), Math.sin(.6)*Math.cos(a)), len=260*S;
+      const g=c.createLinearGradient(ex,ey,ex+Math.cos(ang)*len,ey+Math.sin(ang)*len); g.addColorStop(0,rgba(P,.3)); g.addColorStop(1,rgba(P,0));
+      c.fillStyle=g; c.beginPath(); c.moveTo(ex,ey); c.arc(ex,ey,len,ang-.08,ang+.08); c.closePath(); c.fill(); }
+    const g=c.createRadialGradient(ex,ey,0,ex,ey,12*S+3); g.addColorStop(0,'rgba(255,255,255,.9)'); g.addColorStop(.4,rgba(P,.5)); g.addColorStop(1,rgba(P,0));
+    c.fillStyle=g; c.beginPath(); c.arc(ex,ey,12*S+3,0,TAU); c.fill(); }
+  // 7: hızlı radyo patlaması
+  let burst=0;
+  if(tier>=7){ const p=(tt%7)/7; if(p<0.06){ burst=1-p/0.06; c.save(); c.lineWidth=1.2;
+    for(let i=0;i<16;i++){ const a=i/16*TAU+0.2, l=(60+260*burst)*S*(i%2?.6:1); c.strokeStyle=rgba(i%2?P:A,.55*burst);
+      c.beginPath(); c.moveTo(cx+Math.cos(a)*18*S,cy+Math.sin(a)*18*S); c.lineTo(cx+Math.cos(a)*l,cy+Math.sin(a)*l); c.stroke(); }
+    c.restore(); } }
+  // çekirdek
+  const cr=(18+tier*1.6+10*Math.min(f,1)+14*burst+(f>1?(f-1)*12:0))*S+3, g2=c.createRadialGradient(cx,cy,0,cx,cy,cr);
+  g2.addColorStop(0,`rgba(255,255,255,${.6+.35*Math.min(f,1)})`); g2.addColorStop(.35,rgba(tier>=3?A:P,.5+.3*Math.min(f,1))); g2.addColorStop(1,rgba(P,0));
+  c.fillStyle=g2; c.beginPath(); c.arc(cx,cy,cr,0,TAU); c.fill();
+  if(tier>=5) disk(false);
+}
+
+function drawQuasar(c,X,Y,S,tt,f,P,A){
+  // jetler (sabit eksen, hafif titreşim)
+  const jl=620*S, jw=(9+3*Math.sin(tt*6))*S+2;
+  for(const d of [-1,1]){ const g=c.createLinearGradient(X,Y,X+d*jl*0.18,Y-d*jl);
+    g.addColorStop(0,'rgba(255,255,255,.85)'); g.addColorStop(.15,rgba(A,.6)); g.addColorStop(1,rgba(A,0));
+    c.fillStyle=g; c.beginPath(); c.moveTo(X-jw,Y); c.lineTo(X+d*jl*0.18-jw*3,Y-d*jl); c.lineTo(X+d*jl*0.18+jw*3,Y-d*jl); c.lineTo(X+jw,Y); c.closePath(); c.fill();
+    for(let k=0;k<5;k++){ const u=((tt*0.6)+k/5)%1, kx=X+d*jl*0.18*u, ky=Y-d*jl*u; c.fillStyle=rgba('255,255,255',.5*(1-u)); c.beginPath(); c.arc(kx,ky,(3+4*u)*S+1,0,TAU); c.fill(); } }
+  const disk=(back)=>{ c.save(); c.translate(X,Y); c.rotate(-0.2);
+    [[110,'255,207,122',.3],[92,'255,181,71',.5],[74,'255,138,58',.75],[58,'255,225,168',.9]].forEach(([r,col,al],i)=>{
+      c.strokeStyle=rgba(col,al); c.lineWidth=(i===3?2.5:4)*S+.6; c.setLineDash([16*S+4,8*S+2]); c.lineDashOffset=-tt*(40+i*18);
+      c.beginPath(); c.ellipse(0,0,r*S,r*S*.24,0,back?Math.PI:0,back?TAU:Math.PI); c.stroke(); });
+    c.restore(); };
+  disk(true);
+  c.save(); c.strokeStyle='rgba(255,207,122,.8)'; c.lineWidth=3*S+.5; c.beginPath(); c.ellipse(X,Y-4*S,48*S,40*S,0,Math.PI*1.08,Math.PI*1.92); c.stroke(); c.restore();
+  const g=c.createRadialGradient(X,Y,20*S,X,Y,48*S); g.addColorStop(0,'rgba(255,200,120,0)'); g.addColorStop(.6,rgba('255,190,110',.5+.3*Math.min(f,1))); g.addColorStop(1,'rgba(255,190,110,0)');
+  c.fillStyle=g; c.beginPath(); c.arc(X,Y,48*S,0,TAU); c.fill();
+  c.fillStyle='#000'; c.beginPath(); c.arc(X,Y,28*S,0,TAU); c.fill();
+  disk(false);
+}
+
+function drawSky(t){
+  const W=skyW,H=skyH, P=pal.pul||'159,214,228', S0=pal.star||'200,220,230', A=pal.accRgb||'255,181,71', tt=reduceMotion? .3 : t/1000;
+  const tier = viewTier ?? tierOf(lifeNow());
+  sx.clearRect(0,0,W,H);
+  stars.forEach(([x,y,r,p])=>{ sx.fillStyle=`rgba(${S0},${.25+.25*Math.sin(tt*.8+p)})`; sx.fillRect(x*W,y*H,r,r); });
+  const sc=Math.max(.75, Math.min(1.15, W/520));
+  drawPulsar(sx, W*.8, Math.min(H*.2, 190), sc, tt, tier, flash, P, A);
+  // küçük pencere (Görevler paneli)
+  if(miniW){ mx.clearRect(0,0,miniW,miniH);
+    for(let i=0;i<40;i++){ const x=(i*97.13%1)*miniW, y=(i*53.71%1)*miniH; mx.fillStyle=`rgba(${S0},${.2+.2*Math.sin(tt+i)})`; mx.fillRect(x,y,1,1); }
+    drawPulsar(mx, miniW/2, miniH/2, Math.min(miniW,miniH)/360, tt, tier, flash, P, A); }
+  flash*=0.92;
 }
 
 let uiLast=0;
 function loop(t){
   tick();
-  if(t-uiLast>100){ render(); autoUI(); uiLast=t; }
+  if(t-uiLast>100){ render(); autoUI(); renderMissions(); uiLast=t; }
   if(!$('lock').classList.contains('show')){ draw(); drawSky(t); }
   if(t-evT0>1000){ $('hz').textContent = (sensorOK? Math.round(evN*1000/(t-evT0)) : '—')+' Hz'; evN=0; evT0=t; }
   requestAnimationFrame(loop);
@@ -696,7 +907,7 @@ $('bStart').addEventListener('click',()=> (running||cdTimer)? stop() : start());
 $('bReset').addEventListener('click',reset);
 $('bLock').addEventListener('click',openLock);
 $('bMinus').addEventListener('click',()=>{ if(count>0){ count--; const c=sets[sets.length-1]; if(c){ c.n--; c.iv.pop(); if(c.n<=0){ sets.pop(); const p=sets[sets.length-1]; if(p) delete p.pauseAfter; } } setsDirty=true; render(); } });
-$('bClear').addEventListener('click',()=>{ if(confirm('Tüm geçmiş silinsin mi?')){ store.set('hist',[]); renderHist(); } });
+$('bClear').addEventListener('click',()=>{ if(confirm('Seans geçmişi silinsin mi? (Görev ilerlemen ve toplam atlaman korunur.)')){ store.set('hist',[]); renderHist(); } });
 $('bExport').addEventListener('click',()=>{
   const h=store.get('hist',[]); if(!h.length) return;
   const csv='tarih,atlama,sure_sn,seri_sayisi,seriler\n'+h.map(r=>new Date(r.d).toISOString()+','+r.n+','+Math.round(r.ms/1000)+','+(r.s?r.s.length:'')+','+(r.s?r.s.join('+'):'')).join('\n');
